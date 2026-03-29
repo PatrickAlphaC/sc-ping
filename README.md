@@ -114,8 +114,8 @@ sc-ping -c zksync sync
 sc-ping -c optimism task deadline 045-upgrade 2026-04-15
 
 # Ping unsigned signers
-sc-ping -c optimism ping 045-upgrade
-sc-ping -c optimism ping 045-upgrade --dry-run
+sc-ping -c optimism ping 049-arena-z-fee-vault-update
+sc-ping -c optimism ping 049-arena-z-fee-vault-update --dry-run
 
 # Check signing status
 sc-ping status

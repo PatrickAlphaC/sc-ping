@@ -1,6 +1,7 @@
 """CLI entrypoint — argparse subcommands for sc-ping."""
 
 import argparse
+import readline  # noqa: F401 — enables arrow keys in input()
 import sys
 
 from sc_ping.config import load_config, save_config
@@ -51,8 +52,13 @@ def cmd_init(args: argparse.Namespace) -> None:
     """Interactive setup — create ~/.sc-ping/ with config."""
     config = load_config()
 
-    account = input(f"Signal account phone number [{config.signal_account or '+1...'}]: ").strip()
+    account = input(
+        f"Signal account phone number, e.g. +12125551234 [{config.signal_account or '+1...'}]: "
+    ).strip()
     if account:
+        if not account.startswith("+"):
+            account = f"+{account}"
+            print(f"  (Normalized to {account})")
         config.signal_account = account
 
     # Add councils interactively

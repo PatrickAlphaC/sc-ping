@@ -21,15 +21,20 @@ def send_message(account: str, recipient: str, text: str) -> None:
 
     Args:
         account: Bot's phone number (e.g. "+15551234567").
-        recipient: Recipient's Signal username or phone number.
+        recipient: Recipient's phone number or username (e.g. "alice.01").
         text: Message body.
     """
-    subprocess.run(
-        ["signal-cli", "-a", account, "send", "-m", text, recipient],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
+    cmd = ["signal-cli", "-a", account, "send", "-m", text]
+    if recipient.startswith("+"):
+        cmd.append(recipient)
+    else:
+        # signal-cli uses --username flag for usernames
+        username = recipient.removeprefix("@")
+        cmd.extend(["--username", username])
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        err = result.stderr.strip() or result.stdout.strip()
+        raise RuntimeError(f"signal-cli send failed: {err}")
 
 
 def receive_messages(account: str) -> list[IncomingMessage]:
